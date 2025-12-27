@@ -75,6 +75,56 @@ Since Mini-SGLang requires Linux-specific dependencies, Windows users should use
 
 </details>
 
+<details>
+<summary><b>🐳 Installing on macOS (Docker)</b></summary>
+
+Since Mini-SGLang requires Linux-specific dependencies, macOS users can use Docker to run it in a Linux container. However, **please note that Apple Silicon MacBooks do not have NVIDIA GPUs**, so CUDA/GPU acceleration will not be available. The Docker setup provides a Linux environment for development and testing, but full GPU-accelerated inference requires a machine with NVIDIA GPUs.
+
+> **⚠️ Important Limitation**: Without NVIDIA GPUs, Mini-SGLang will not be able to run GPU-accelerated inference. This Docker setup is primarily useful for:
+> - Exploring the codebase and understanding the system architecture
+> - Testing non-GPU components
+> - Development and debugging
+> 
+> For actual inference workloads, consider using:
+> - **[Google Colab Notebook](./notebooks/mini_sglang_colab.ipynb)** - Free GPU access (easiest option!)
+> - Cloud services (AWS, GCP, Azure) with GPU instances
+> - Remote Linux servers with NVIDIA GPUs
+
+1. **Install Docker Desktop for Mac**:
+   - Download from [Docker Desktop for Mac](https://www.docker.com/products/docker-desktop/)
+   - Choose the version for Apple Silicon (ARM64) if you have an M1/M2/M3 Mac
+   - Install and start Docker Desktop
+
+2. **Build and run the Docker container**:
+   
+   A `Dockerfile` is provided in the project root. Build and run it:
+   ```bash
+   # Build the Docker image
+   docker build -t mini-sglang:latest .
+   
+   # Run the container (mount your project directory)
+   docker run -it --rm \
+       -v $(pwd):/workspace \
+       -p 8000:8000 \
+       mini-sglang:latest \
+       /bin/bash
+   ```
+   
+   Inside the container, set up and install Mini-SGLang:
+   ```bash
+   # Create virtual environment and install
+   uv venv --python=3.12 && source .venv/bin/activate
+   uv pip install -e .
+   ```
+
+3. **Note on GPU access**: On Apple Silicon Macs, even with Docker, you won't have access to NVIDIA GPUs. For actual GPU inference, you'll need a Linux machine with NVIDIA GPUs or use cloud GPU services like:
+   - AWS EC2 instances with GPU (g4dn, p3, p4d)
+   - Google Cloud Platform with GPU instances
+   - Azure GPU VMs
+   - RunPod, Vast.ai, or other GPU cloud services
+
+</details>
+
 ### 3. Online Serving
 
 Launch an OpenAI-compatible API server with a single command.
